@@ -83,6 +83,8 @@ def patch_defconfig():
              and not l.startswith("CONFIG_CC_STACKPROTECTOR")]
     lines += [
         "CONFIG_TOUCHSCREEN_GT9XX_v24=y",
+        "CONFIG_TOUCHSCREEN_GT9XX_v24_UPDATE=y",
+        "CONFIG_TOUCHSCREEN_GT9XX_v24_TOOL=y",
         "# CONFIG_TOUCHSCREEN_HIMAX_HX852XF is not set",
         "# CONFIG_COMPAT_VDSO is not set",
         "# CONFIG_THUMB2_COMPAT_VDSO is not set",
