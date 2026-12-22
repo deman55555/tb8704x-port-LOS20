@@ -94,7 +94,20 @@ def patch_defconfig():
     print("defconfig patched")
 
 
+def patch_touch_linkage():
+    p = ROOT / "drivers/input/touchscreen/gt9xx_v2.4/gt9xx.c"
+    s = p.read_text(encoding="utf-8", errors="ignore")
+    if "extern int set_usb_charge_mode_par;" in s:
+        s = s.replace("extern int set_usb_charge_mode_par;",
+                      "int set_usb_charge_mode_par = 0;", 1)
+        p.write_text(s, encoding="utf-8")
+        print("touch linkage patched")
+    else:
+        print("touch linkage: nothing to do")
+
+
 patch_touch()
 patch_panel()
 patch_defconfig()
+patch_touch_linkage()
 print("done")
