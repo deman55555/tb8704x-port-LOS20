@@ -8,21 +8,19 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
+      - name: Install cross toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-aarch64-linux-gnu
       - name: Clone kernel source
         run: git clone -q --depth 1 -b lineage-20.0 https://github.com/DeclanShao/android_kernel_lenovo_msm8953 k
-      - name: Fetch Android NDK r25c
-        run: |
-          curl -sSL -o ndk.zip https://dl.google.com/android/repository/android-ndk-r25c-linux.zip
-          unzip -q ndk.zip
       - name: Apply TB-8704X patches
         run: python3 patch.py
       - name: Build Image and DTBs
         run: |
           cd k
-          export PATH=$GITHUB_WORKSPACE/android-ndk-r25c/toolchains/llvm/prebuilt/linux-x86_64/bin:$PATH
-          M="ARCH=arm64 O=out CC=clang CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE=aarch64-linux-gnu- LD=ld.lld AR=llvm-ar NM=llvm-nm OBJCOPY=llvm-objcopy OBJDUMP=llvm-objdump STRIP=llvm-strip"
-          make $M tb8703n_defconfig
-          make $M -j2 Image dtbs
+          make ARCH=arm64 O=out CROSS_COMPILE=aarch64-linux-gnu- tb8703n_defconfig
+          make ARCH=arm64 O=out CROSS_COMPILE=aarch64-linux-gnu- -j$(nproc) Image dtbs
       - uses: actions/upload-artifact@v4
         with:
           name: kernel-tb8704x
