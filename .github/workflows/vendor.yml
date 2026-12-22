@@ -10,7 +10,7 @@ jobs:
       - name: Install tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y python3-pip e2fsprogs android-sdk-ext4-utils
+          sudo apt-get install -y python3-pip e2fsprogs
           pip3 install brotli
 
       - name: Download ROM
@@ -61,14 +61,12 @@ jobs:
           mkdir -p mnt vroot
           sudo mount -o loop,ro vendor.img mnt
           sudo cp -a mnt/. vroot/
-          sudo chown -R $USER vroot
-          du -sh vroot
+          sudo du -sh vroot
           sudo sed -i 's/,fileencryption=[^ ,]*//g; s/fileencryption=[^ ,]*//g' vroot/etc/fstab.qcom
-          grep -c fileencryption vroot/etc/fstab.qcom || true
-          CTX=$(ls vroot/etc/selinux/vendor_file_contexts 2>/dev/null || true)
-          echo "contexts: $CTX"
-          make_ext4fs -l 629145600 -s -a vendor -L vendor -S "$CTX" -C vroot/etc/fs_config_dirs vendor-tb8704x.img vroot || \
-          make_ext4fs -l 629145600 -a vendor -L vendor vendor-tb8704x.img vroot
+          sudo grep -n userdata vroot/etc/fstab.qcom || true
+          rm -f vendor-tb8704x.img
+          truncate -s 629145600 vendor-tb8704x.img
+          sudo mke2fs -t ext4 -F -q -L vendor -d vroot vendor-tb8704x.img
           sudo umount mnt
           ls -l vendor-tb8704x.img
           e2fsck -fn vendor-tb8704x.img | tail -5 || true
